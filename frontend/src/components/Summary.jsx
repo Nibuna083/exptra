@@ -9,13 +9,11 @@ const Summary = ({ expenses }) => {
   }, {});
 
   const categoryColors = {
-    food: '#FFB3BA',
-    transport: '#BAFFC9',
-    entertainment: '#BAE1FF',
-    utilities: '#FFFFBA',
-    shopping: '#FFDFBA',
-    health: '#E0BBE4',
-    other: '#D4EDDA'
+    Food: '#FFB3BA',
+    Transport: '#BAFFC9',
+    Entertainment: '#BAE1FF',
+    Utilities: '#FFFFBA',
+    Other: '#D4EDDA'
   };
 
   return (
@@ -30,13 +28,11 @@ const Summary = ({ expenses }) => {
           <div className="category-grid">
             {Object.entries(categoryTotals).map(([category, amount]) => {
               const emoji = {
-                food: '🍴',
-                transport: '🚗',
-                entertainment: '🎬',
-                utilities: '⚡',
-                shopping: '🛍️',
-                health: '🏥',
-                other: '💼'
+                Food: '🍴',
+                Transport: '🚗',
+                Entertainment: '🎬',
+                Utilities: '⚡',
+                Other: '💼'
               }[category] || '💼';
               
               return (

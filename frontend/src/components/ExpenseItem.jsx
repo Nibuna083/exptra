@@ -2,23 +2,34 @@ import React from 'react';
 
 const ExpenseItem = ({ expense, onDelete }) => {
   const categoryColors = {
-    food: '#FFB3BA',
-    transport: '#BAFFC9',
-    entertainment: '#BAE1FF',
-    utilities: '#FFFFBA',
-    shopping: '#FFDFBA',
-    health: '#E0BBE4',
-    other: '#D4EDDA'
+    Food: '#FFB3BA',
+    Transport: '#BAFFC9',
+    Entertainment: '#BAE1FF',
+    Utilities: '#FFFFBA',
+    Other: '#D4EDDA'
   };
 
   const categoryEmojis = {
-    food: '🍴',
-    transport: '🚗',
-    entertainment: '🎬',
-    utilities: '⚡',
-    shopping: '🛍️',
-    health: '🏥',
-    other: '💼'
+    Food: '🍴',
+    Transport: '🚗',
+    Entertainment: '🎬',
+    Utilities: '⚡',
+    Other: '💼'
+  };
+
+  const handleDelete = () => {
+    if (window.confirm('Are you sure you want to delete this expense?')) {
+      onDelete(expense._id);
+    }
+  };
+
+  const formatDate = (dateString) => {
+    const date = new Date(dateString);
+    return date.toLocaleDateString('en-US', { 
+      year: 'numeric', 
+      month: 'short', 
+      day: 'numeric' 
+    });
   };
 
   return (
@@ -29,7 +40,7 @@ const ExpenseItem = ({ expense, onDelete }) => {
       <div className="expense-info">
         <div className="expense-header">
           <span className="expense-emoji">
-            {expense.emoji || categoryEmojis[expense.category] || '💼'}
+            {categoryEmojis[expense.category] || '💼'}
           </span>
           <h3>{expense.description}</h3>
         </div>
@@ -37,12 +48,12 @@ const ExpenseItem = ({ expense, onDelete }) => {
           <span className="category" style={{ backgroundColor: categoryColors[expense.category] || '#D4EDDA' }}>
             {expense.category}
           </span>
-          <span className="date">📅 {expense.date}</span>
+          <span className="date">📅 {formatDate(expense.date)}</span>
         </div>
       </div>
       <div className="expense-amount">
         <span className="amount">${expense.amount.toFixed(2)}</span>
-        <button onClick={() => onDelete(expense.id)} className="delete-btn">
+        <button onClick={handleDelete} className="delete-btn">
           🗑️
         </button>
       </div>

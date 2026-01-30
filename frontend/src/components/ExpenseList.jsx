@@ -1,7 +1,7 @@
 import React from 'react';
 import ExpenseItem from './ExpenseItem';
 
-const ExpenseList = ({ expenses, onDeleteExpense }) => {
+const ExpenseList = ({ expenses, onDeleteExpense, onUpdateExpense }) => {
   if (expenses.length === 0) {
     return (
       <div className="no-expenses">
@@ -20,9 +20,10 @@ const ExpenseList = ({ expenses, onDeleteExpense }) => {
       <div className="expenses-container">
         {expenses.map(expense => (
           <ExpenseItem
-            key={expense.id}
+            key={expense._id}
             expense={expense}
             onDelete={onDeleteExpense}
+            onUpdate={onUpdateExpense}
           />
         ))}
       </div>

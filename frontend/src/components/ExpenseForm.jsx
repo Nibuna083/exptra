@@ -3,33 +3,49 @@ import React, { useState } from 'react';
 const ExpenseForm = ({ onAddExpense }) => {
   const [description, setDescription] = useState('');
   const [amount, setAmount] = useState('');
-  const [category, setCategory] = useState('');
+  const [category, setCategory] = useState('Food');
+  const [loading, setLoading] = useState(false);
 
-  const categoryEmojis = {
-    food: '🍴',
-    transport: '🚗',
-    entertainment: '🎬',
-    utilities: '⚡',
-    shopping: '🛍️',
-    health: '🏥',
-    other: '💼'
+  const categoryMap = {
+    Food: 'food',
+    Transport: 'transport',
+    Entertainment: 'entertainment',
+    Utilities: 'utilities',
+    Other: 'other'
   };
 
-  const handleSubmit = (e) => {
+  const categoryEmojis = {
+    Food: '🍴',
+    Transport: '🚗',
+    Entertainment: '🎬',
+    Utilities: '⚡',
+    Other: '💼'
+  };
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!description || !amount || !category) return;
+    if (!description || !amount || !category) {
+      alert('Please fill in all fields');
+      return;
+    }
     
-    onAddExpense({
-      description,
-      amount: parseFloat(amount),
-      category,
-      emoji: categoryEmojis[category],
-      date: new Date().toISOString().split('T')[0]
-    });
-    
-    setDescription('');
-    setAmount('');
-    setCategory('');
+    setLoading(true);
+    try {
+      await onAddExpense({
+        description,
+        amount: parseFloat(amount),
+        category,
+        date: new Date().toISOString().split('T')[0]
+      });
+      
+      setDescription('');
+      setAmount('');
+      setCategory('Food');
+    } catch (error) {
+      console.error('Error submitting form:', error);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -42,6 +58,7 @@ const ExpenseForm = ({ onAddExpense }) => {
             placeholder="📝 What did you spend on?"
             value={description}
             onChange={(e) => setDescription(e.target.value)}
+            disabled={loading}
           />
         </div>
         <div className="input-group">
@@ -50,22 +67,25 @@ const ExpenseForm = ({ onAddExpense }) => {
             placeholder="💵 Amount"
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
+            step="0.01"
+            disabled={loading}
           />
         </div>
         <div className="input-group">
-          <select value={category} onChange={(e) => setCategory(e.target.value)}>
-            <option value="">📋 Select Category</option>
-            <option value="food">🍴 Food</option>
-            <option value="transport">🚗 Transport</option>
-            <option value="entertainment">🎬 Entertainment</option>
-            <option value="utilities">⚡ Utilities</option>
-            <option value="shopping">🛍️ Shopping</option>
-            <option value="health">🏥 Health</option>
-            <option value="other">💼 Other</option>
+          <select 
+            value={category} 
+            onChange={(e) => setCategory(e.target.value)}
+            disabled={loading}
+          >
+            <option value="Food">🍴 Food</option>
+            <option value="Transport">🚗 Transport</option>
+            <option value="Entertainment">🎬 Entertainment</option>
+            <option value="Utilities">⚡ Utilities</option>
+            <option value="Other">💼 Other</option>
           </select>
         </div>
-        <button type="submit" className="add-btn">
-          ✨ Add Expense ✨
+        <button type="submit" className="add-btn" disabled={loading}>
+          {loading ? '⏳ Adding...' : '✨ Add Expense ✨'}
         </button>
       </form>
     </div>

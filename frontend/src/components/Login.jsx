@@ -1,48 +1,52 @@
 import React, { useState } from 'react';
+import { apiService } from '../api/apiService';
 
 const Login = ({ onLogin }) => {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [isSignup, setIsSignup] = useState(false);
   const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
+    setLoading(true);
     
     if (!username.trim() || !password.trim()) {
       setError('Please fill in all fields');
+      setLoading(false);
       return;
     }
     
     if (username.trim().length < 3) {
       setError('Username must be at least 3 characters');
+      setLoading(false);
       return;
     }
     
     if (password.length < 4) {
       setError('Password must be at least 4 characters');
+      setLoading(false);
       return;
     }
     
-    if (isSignup) {
-      // Sign up - save user and login
-      const userData = { username: username.trim(), password };
-      localStorage.setItem(`user_${username.trim()}`, JSON.stringify(userData));
-      onLogin(username.trim());
-    } else {
-      // Login - check credentials
-      const savedUser = localStorage.getItem(`user_${username.trim()}`);
-      if (savedUser) {
-        const userData = JSON.parse(savedUser);
-        if (userData.password === password) {
-          onLogin(username.trim());
-        } else {
-          setError('Invalid password!');
-        }
+    try {
+      let result;
+      if (isSignup) {
+        result = await apiService.auth.register(username.trim(), password);
       } else {
-        setError('User not found! Please sign up first.');
+        result = await apiService.auth.login(username.trim(), password);
       }
+      
+      // Store token and user info
+      localStorage.setItem('token', result.token);
+      localStorage.setItem('user', JSON.stringify(result.user));
+      onLogin(result.user);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -81,8 +85,8 @@ const Login = ({ onLogin }) => {
             />
           </div>
           
-          <button type="submit" className="login-btn">
-            {isSignup ? '✨ Sign Up' : '🚀 Login'}
+          <button type="submit" className="login-btn" disabled={loading}>
+            {loading ? '⏳ Please wait...' : (isSignup ? '✨ Sign Up' : '🚀 Login')}
           </button>
         </form>
         
